@@ -4,7 +4,7 @@
 
 # azure-storage-account-module
 
-**Azure Storage Account Terraform module — parameterised, azurerm 4.x, CI-validated.**
+**Azure Storage Account Terraform module — parameterised, azurerm 5.x, CI-validated.**
 
 [![CI](https://github.com/AIRCLOUD-PL/azure-storage-account-module/actions/workflows/ci.yml/badge.svg)](https://github.com/AIRCLOUD-PL/azure-storage-account-module/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -29,7 +29,7 @@ Pin the module to a release tag:
 
 ```hcl
 module "storage_account" {
-  source = "git::https://github.com/AIRCLOUD-PL/azure-storage-account-module.git?ref=v1.0.0"
+  source = "git::https://github.com/AIRCLOUD-PL/azure-storage-account-module.git?ref=v2.0.0"
 
   # required inputs
   environment         = "..."
@@ -44,7 +44,7 @@ All inputs and outputs are listed in the generated reference below ([Inputs](#in
 
 ```hcl
 module "storage_account" {
-  source = "git::https://github.com/AIRCLOUD-PL/azure-storage-account-module.git?ref=v1.0.0"
+  source = "git::https://github.com/AIRCLOUD-PL/azure-storage-account-module.git?ref=v2.0.0"
 
   name                = "stprodwesteu001"
   location            = "westeurope"
@@ -64,7 +64,7 @@ module "storage_account" {
 
 ```hcl
 module "storage_account" {
-  source = "git::https://github.com/AIRCLOUD-PL/azure-storage-account-module.git?ref=v1.0.0"
+  source = "git::https://github.com/AIRCLOUD-PL/azure-storage-account-module.git?ref=v2.0.0"
 
   name                = "stprodwesteu001"
   location            = "westeurope"
@@ -121,7 +121,7 @@ module "storage_account" {
 
 ## Version
 
-Current version: **v1.0.0**
+Current version: **v2.0.0**
 
 ## License
 
@@ -133,15 +133,15 @@ MIT
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | ~> 4.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | ~> 5.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | 4.81.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | 5.16.0 |
 
 ## Modules
 
@@ -150,7 +150,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_advanced_threat_protection.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/advanced_threat_protection) | resource |
 | [azurerm_management_lock.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/management_lock) | resource |
 | [azurerm_monitor_diagnostic_setting.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/monitor_diagnostic_setting) | resource |
@@ -171,6 +171,7 @@ No modules.
 | [azurerm_resource_group_policy_assignment.https_only](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group_policy_assignment) | resource |
 | [azurerm_resource_group_policy_assignment.public_access](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/resource_group_policy_assignment) | resource |
 | [azurerm_storage_account.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_account) | resource |
+| [azurerm_storage_account_queue_properties.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_account_queue_properties) | resource |
 | [azurerm_storage_account_static_website.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_account_static_website) | resource |
 | [azurerm_storage_container.containers](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_container) | resource |
 | [azurerm_storage_management_policy.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/storage_management_policy) | resource |
@@ -182,7 +183,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_access_tier"></a> [access\_tier](#input\_access\_tier) | Access tier: Hot or Cool | `string` | `"Hot"` | no |
 | <a name="input_account_kind"></a> [account\_kind](#input\_account\_kind) | Account kind: BlobStorage, BlockBlobStorage, FileStorage, Storage, StorageV2 | `string` | `"StorageV2"` | no |
 | <a name="input_account_replication_type"></a> [account\_replication\_type](#input\_account\_replication\_type) | Replication type: LRS, GRS, RAGRS, ZRS, GZRS, RAGZRS | `string` | `"GRS"` | no |
@@ -239,7 +240,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_container_ids"></a> [container\_ids](#output\_container\_ids) | IDs of created containers |
 | <a name="output_file_share_ids"></a> [file\_share\_ids](#output\_file\_share\_ids) | IDs of created file shares |
 | <a name="output_id"></a> [id](#output\_id) | Storage account ID |

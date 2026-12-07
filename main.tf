@@ -106,34 +106,6 @@ resource "azurerm_storage_account" "main" {
     }
   }
 
-  # Queue properties
-  dynamic "queue_properties" {
-    for_each = var.queue_properties != null ? [var.queue_properties] : []
-    content {
-      dynamic "cors_rule" {
-        for_each = try(queue_properties.value.cors_rules, [])
-        content {
-          allowed_headers    = cors_rule.value.allowed_headers
-          allowed_methods    = cors_rule.value.allowed_methods
-          allowed_origins    = cors_rule.value.allowed_origins
-          exposed_headers    = cors_rule.value.exposed_headers
-          max_age_in_seconds = cors_rule.value.max_age_in_seconds
-        }
-      }
-
-      dynamic "logging" {
-        for_each = try(queue_properties.value.logging, null) != null ? [queue_properties.value.logging] : []
-        content {
-          delete                = logging.value.delete
-          read                  = logging.value.read
-          write                 = logging.value.write
-          version               = logging.value.version
-          retention_policy_days = try(logging.value.retention_policy_days, 7)
-        }
-      }
-    }
-  }
-
   # Network rules
   dynamic "network_rules" {
     for_each = var.network_rules != null ? [var.network_rules] : []
@@ -169,6 +141,36 @@ resource "azurerm_storage_account" "main" {
   ]
 }
 
+# Queue Properties (azurerm 5.0+: the queue_properties block on azurerm_storage_account
+# was removed in favour of this standalone resource)
+resource "azurerm_storage_account_queue_properties" "main" {
+  count = var.queue_properties != null ? 1 : 0
+
+  storage_account_id = azurerm_storage_account.main.id
+
+  dynamic "cors_rule" {
+    for_each = try(var.queue_properties.cors_rules, [])
+    content {
+      allowed_headers    = cors_rule.value.allowed_headers
+      allowed_methods    = cors_rule.value.allowed_methods
+      allowed_origins    = cors_rule.value.allowed_origins
+      exposed_headers    = cors_rule.value.exposed_headers
+      max_age_in_seconds = cors_rule.value.max_age_in_seconds
+    }
+  }
+
+  dynamic "logging" {
+    for_each = try(var.queue_properties.logging, null) != null ? [var.queue_properties.logging] : []
+    content {
+      delete                = logging.value.delete
+      read                  = logging.value.read
+      write                 = logging.value.write
+      version               = logging.value.version
+      retention_policy_days = try(logging.value.retention_policy_days, 7)
+    }
+  }
+}
+
 # Advanced Threat Protection
 resource "azurerm_advanced_threat_protection" "main" {
   count = var.enable_advanced_threat_protection ? 1 : 0
@@ -182,7 +184,7 @@ resource "azurerm_storage_container" "containers" {
   for_each = var.containers
 
   name                  = each.key
-  storage_account_name  = azurerm_storage_account.main.name
+  storage_account_id    = azurerm_storage_account.main.id
   container_access_type = try(each.value.container_access_type, "private")
 }
 
@@ -190,10 +192,10 @@ resource "azurerm_storage_container" "containers" {
 resource "azurerm_storage_share" "shares" {
   for_each = var.file_shares
 
-  name                 = each.key
-  storage_account_name = azurerm_storage_account.main.name
-  quota                = each.value.quota
-  enabled_protocol     = try(each.value.enabled_protocol, "SMB")
+  name               = each.key
+  storage_account_id = azurerm_storage_account.main.id
+  quota              = each.value.quota
+  enabled_protocol   = try(each.value.enabled_protocol, "SMB")
 
   dynamic "acl" {
     for_each = try(each.value.acls, [])
@@ -216,16 +218,16 @@ resource "azurerm_storage_share" "shares" {
 resource "azurerm_storage_queue" "queues" {
   for_each = var.queues
 
-  name                 = each.key
-  storage_account_name = azurerm_storage_account.main.name
+  name               = each.key
+  storage_account_id = azurerm_storage_account.main.id
 }
 
 # Tables
 resource "azurerm_storage_table" "tables" {
   for_each = var.tables
 
-  name                 = each.key
-  storage_account_name = azurerm_storage_account.main.name
+  name               = each.key
+  storage_account_id = azurerm_storage_account.main.id
 }
 
 # Management Policy
@@ -375,45 +377,41 @@ resource "azurerm_private_dns_zone" "table" {
 resource "azurerm_private_dns_zone_virtual_network_link" "blob" {
   count = var.enable_private_endpoint && contains(var.private_endpoint_subresources, "blob") && var.create_private_dns_zone ? 1 : 0
 
-  name                  = "${azurerm_storage_account.main.name}-blob-dns-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.blob[0].name
-  virtual_network_id    = var.private_dns_zone_virtual_network_id
-  registration_enabled  = false
-  tags                  = local.tags
+  name                 = "${azurerm_storage_account.main.name}-blob-dns-link"
+  private_dns_zone_id  = azurerm_private_dns_zone.blob[0].id
+  virtual_network_id   = var.private_dns_zone_virtual_network_id
+  registration_enabled = false
+  tags                 = local.tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "file" {
   count = var.enable_private_endpoint && contains(var.private_endpoint_subresources, "file") && var.create_private_dns_zone ? 1 : 0
 
-  name                  = "${azurerm_storage_account.main.name}-file-dns-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.file[0].name
-  virtual_network_id    = var.private_dns_zone_virtual_network_id
-  registration_enabled  = false
-  tags                  = local.tags
+  name                 = "${azurerm_storage_account.main.name}-file-dns-link"
+  private_dns_zone_id  = azurerm_private_dns_zone.file[0].id
+  virtual_network_id   = var.private_dns_zone_virtual_network_id
+  registration_enabled = false
+  tags                 = local.tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "queue" {
   count = var.enable_private_endpoint && contains(var.private_endpoint_subresources, "queue") && var.create_private_dns_zone ? 1 : 0
 
-  name                  = "${azurerm_storage_account.main.name}-queue-dns-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.queue[0].name
-  virtual_network_id    = var.private_dns_zone_virtual_network_id
-  registration_enabled  = false
-  tags                  = local.tags
+  name                 = "${azurerm_storage_account.main.name}-queue-dns-link"
+  private_dns_zone_id  = azurerm_private_dns_zone.queue[0].id
+  virtual_network_id   = var.private_dns_zone_virtual_network_id
+  registration_enabled = false
+  tags                 = local.tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "table" {
   count = var.enable_private_endpoint && contains(var.private_endpoint_subresources, "table") && var.create_private_dns_zone ? 1 : 0
 
-  name                  = "${azurerm_storage_account.main.name}-table-dns-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.table[0].name
-  virtual_network_id    = var.private_dns_zone_virtual_network_id
-  registration_enabled  = false
-  tags                  = local.tags
+  name                 = "${azurerm_storage_account.main.name}-table-dns-link"
+  private_dns_zone_id  = azurerm_private_dns_zone.table[0].id
+  virtual_network_id   = var.private_dns_zone_virtual_network_id
+  registration_enabled = false
+  tags                 = local.tags
 }
 
 # Diagnostic Settings
@@ -431,11 +429,13 @@ resource "azurerm_monitor_diagnostic_setting" "main" {
     }
   }
 
-  dynamic "metric" {
-    for_each = var.diagnostic_settings.metrics
+  # azurerm 5.0+: the deprecated "metric" block was removed in favour of
+  # "enabled_metric" (presence of the block means it's enabled, so only
+  # entries with enabled = true are kept to preserve the previous behaviour)
+  dynamic "enabled_metric" {
+    for_each = [for m in var.diagnostic_settings.metrics : m if try(m.enabled, true)]
     content {
-      category = metric.value.category
-      enabled  = metric.value.enabled
+      category = enabled_metric.value.category
     }
   }
 }
